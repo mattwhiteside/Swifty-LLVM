@@ -30,6 +30,7 @@
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/TargetParser/SubtargetFeature.h"
 #include "llvm/TargetParser/Triple.h"
+#include "llvm/Transforms/Scalar/LowerMatrixIntrinsics.h"
 
 #ifdef _MSC_VER
 #pragma warning(pop)
@@ -56,7 +57,9 @@ auto as_llvm(SwiftyLLVMPassOptimizationLevel x) -> llvm::OptimizationLevel {
 extern "C" {
 
 auto SwiftyLLVMRunDefaultModulePasses(
-  LLVMModuleRef self, LLVMTargetMachineRef t, SwiftyLLVMPassOptimizationLevel optimization
+  LLVMModuleRef self,
+  LLVMTargetMachineRef t,
+  SwiftyLLVMPassOptimizationLevel optimization
 ) -> void {
   // Create the analysis managers.
   LoopAnalysisManager lam;
@@ -65,7 +68,16 @@ auto SwiftyLLVMRunDefaultModulePasses(
   ModuleAnalysisManager mam;
 
   // Create a new pass manager builder.
-  PassBuilder p(reinterpret_cast<llvm::TargetMachine *>(t)); // Un-erase opaque pointer.
+  PassBuilder p(reinterpret_cast<llvm::TargetMachine *>(t));
+
+  // Lower matrix intrinsics before the main optimization pipeline.
+  p.registerPipelineStartEPCallback(
+    [](ModulePassManager &mpm, OptimizationLevel level) {
+      mpm.addPass(createModuleToFunctionPassAdaptor(
+        LowerMatrixIntrinsicsPass(level == OptimizationLevel::O0)
+      ));
+    }
+  );
 
   // Register all the basic analyses with the managers.
   p.registerModuleAnalyses(mam);
