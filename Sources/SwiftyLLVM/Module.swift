@@ -1058,6 +1058,31 @@ public struct Module: ~Copyable {
     .init(LLVMBuildInsertValue(p.llvm, aggregate.raw, part.raw, UInt32(index), "")!)
   }
 
+  // MARK: Vector operations
+
+  /// Inserts an `extractelement` instruction that extracts an element from a vector.
+  ///
+  /// - See https://llvm.org/docs/LangRef.html#extractelement-instruction.
+  public mutating func insertExtractElement<V1: IRValue, V2: IRValue>(
+    from vector: V1.UnsafeReference,
+    at index: V2.UnsafeReference,
+    at p: borrowing InsertionPoint
+  ) -> AnyInstruction.UnsafeReference {
+    .init(LLVMBuildExtractElement(p.llvm, vector.raw, index.raw, "")!)
+  }
+
+  /// Inserts an `insertelement` instruction that inserts an element into a vector.
+  ///
+  /// - See https://llvm.org/docs/LangRef.html#insertelement-instruction.
+  public mutating func insertInsertElement<V1: IRValue, V2: IRValue, V3: IRValue>(
+    _ element: V1.UnsafeReference,
+    at index: V2.UnsafeReference,
+    into vector: V3.UnsafeReference,
+    at p: borrowing InsertionPoint
+  ) -> AnyInstruction.UnsafeReference {
+    .init(LLVMBuildInsertElement(p.llvm, vector.raw, element.raw, index.raw, "")!)
+  }
+  
   // MARK: Conversions
 
   /// Inserts an integer truncation conversion.
