@@ -100,3 +100,4 @@ iOSInjectionProject/
 /.vscode
 /.netrc
 .idea
+*.lldbinit
